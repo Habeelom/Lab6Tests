@@ -284,6 +284,28 @@ def test_given_negative_start_or_endpoint_then_we_fail(start, end):
     ):
         create_recognizer_result("entity", 0, start, end)
 
+@pytest.mark.parametrize(
+    "a_start,a_end,b_start,b_end,expected",
+    [
+        (0, 5, 6, 10, 0),   
+        (6, 10, 0, 5, 0),   
+        (0, 10, 5, 15, 5), 
+        (6, 12, 2, 8, 2),   
+        (0, 10, 2, 8, 6),  
+        (2, 8, 0, 10, 6),  
+        (0, 10, 0, 10, 10), 
+        (0, 5, 5, 10, 0),   
+        (5, 10, 0, 5, 0), 
+    ],
+)
+def test_intersects(a_start, a_end, b_start, b_end, expected):
+    a = create_recognizer_result("entity", 0, a_start, a_end)
+    b = create_recognizer_result("entity", 0, b_start, b_end)
+
+    result = a.intersects(b)
+    assert result == expected
+    assert result == b.intersects(a)
+
 
 def create_recognizer_result(entity_type: str, score: float, start: int, end: int):
     data = {"entity_type": entity_type, "score": score, "start": start, "end": end}

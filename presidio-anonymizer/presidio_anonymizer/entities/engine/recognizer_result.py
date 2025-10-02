@@ -6,6 +6,7 @@ Represents the findings of detected entity.
 
 import logging
 from typing import Dict
+import pytest
 
 from presidio_anonymizer.entities.engine import PIIEntity
 from presidio_anonymizer.services.validators import validate_parameter_exists
@@ -137,3 +138,22 @@ class RecognizerResult(PIIEntity):
 
         # otherwise the intersection is min(end) - max(start)
         return min(self.end, other.end) - max(self.start, other.start)
+    @pytest.mark.parametrize(
+        "a_start,a_end,b_start,b_end,expected",
+        [
+          (0, 5, 6, 10, 0),
+          (6, 10, 0, 5, 0),
+          (0, 10, 5, 15, 5),
+          (6, 12, 2, 8, 2),
+          (0, 10, 2, 8, 6),
+          (2, 8, 0, 10, 6),
+          (0, 10, 0, 10, 10),
+          (0, 5, 5, 10, 0),
+          (5, 10, 0, 5, 0),
+        ],
+    )
+    def test_intersects(a_start, a_end, b_start, b_end, expected, create_recognizer_result):
+      a = create_recognizer_result(start=a_start, end=a_end)
+      b = create_recognizer_result(start=b_start, end=b_end)
+      assert a.intersects(b) == expected
+      assert b.intersects(a) == expected 
